@@ -1,0 +1,11 @@
+room_type,neighbourhood,accommodates,actual_price,predicted_price,abs_error
+Entire home/apt,Bay Street Corridor,4.0,190.36,180.32,10.04
+Entire home/apt,Mimico (includes Humber Bay Shores),2.0,112.53,128.28,15.75
+Private room,Trinity-Bellwoods,2.0,131.0,143.92,12.92
+Entire home/apt,Waterfront Communities-The Island,2.0,105.61,113.21,7.6
+Private room,Kensington-Chinatown,2.0,244.0,202.76,41.24
+Entire home/apt,Waterfront Communities-The Island,6.0,310.05,261.33,48.72
+Entire home/apt,The Beaches,3.0,206.5,249.86,43.36
+Entire home/apt,O'Connor-Parkview,2.0,115.77,116.26,0.49
+Entire home/apt,Humber Heights-Westmount,3.0,229.0,202.65,26.35
+Entire home/apt,Waterfront Communities-The Island,5.0,262.5,350.34,87.84

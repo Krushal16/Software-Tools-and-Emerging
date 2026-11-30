@@ -1,0 +1,78 @@
+{
+  "raw_rows": 22050,
+  "raw_columns": 90,
+  "cleaning_report": {
+    "rows_raw": 22050,
+    "duplicate_rows_removed": 0,
+    "duplicate_ids_removed": 0,
+    "missing_price_removed": 5290,
+    "invalid_price_removed": 0,
+    "rows_after_cleaning": 16760
+  },
+  "missing_price_pct_raw": 23.99,
+  "price_before_cleaning": {
+    "median": 161.0,
+    "mean": 239.53,
+    "max": 9049.1
+  },
+  "iqr_bounds_full_data": [
+    13.4,
+    1963.89
+  ],
+  "listings_after_iqr": 16701,
+  "price_after_cleaning": {
+    "median": 160.47,
+    "mean": 226.37,
+    "p25": 89.76,
+    "p75": 308.0
+  },
+  "room_type_count_and_median_price": {
+    "Entire home/apt": {
+      "count": 11281,
+      "median_price": 229.0
+    },
+    "Private room": {
+      "count": 5339,
+      "median_price": 81.0
+    },
+    "Hotel room": {
+      "count": 58,
+      "median_price": 405.64
+    },
+    "Shared room": {
+      "count": 23,
+      "median_price": 99.0
+    }
+  },
+  "top_neighbourhoods_by_count": {
+    "Waterfront Communities-The Island": 2936,
+    "Niagara": 627,
+    "Annex": 543,
+    "Moss Park": 527,
+    "Church-Yonge Corridor": 525
+  },
+  "top_correlations_with_log_price": {
+    "accommodates": 0.626,
+    "beds": 0.539,
+    "bedrooms": 0.493,
+    "bathrooms": 0.414,
+    "minimum_nights": -0.387,
+    "distance_to_center_km": -0.376,
+    "amenities_count": 0.359,
+    "latitude": -0.318,
+    "reviews_per_month": 0.31,
+    "number_of_reviews_ltm": 0.265
+  },
+  "top_missing_columns_pct": {
+    "host_since": 100.0,
+    "neighborhood_overview": 100.0,
+    "host_thumbnail_url": 100.0,
+    "host_acceptance_rate": 100.0,
+    "host_response_rate": 100.0,
+    "host_response_time": 100.0,
+    "host_neighbourhood": 100.0,
+    "host_total_listings_count": 100.0,
+    "host_verifications": 100.0,
+    "neighbourhood": 100.0
+  }
+}

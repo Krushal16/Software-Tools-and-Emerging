@@ -1,0 +1,45 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# ---------- Virtual environments ----------
+venv/
+.venv/
+env/
+
+# ---------- Secrets and credentials (never commit these) ----------
+.env
+.env.*
+!.env.example
+.aws/
+credentials
+*.pem
+
+# ---------- Data (too large for GitHub - see data/README.md) ----------
+data/raw/*
+!data/raw/.gitkeep
+data/processed/
+*.csv.gz
+
+# ---------- MLflow local tracking (database and run artifacts) ----------
+# The MLflow UI screenshots in screenshots/ show the results instead.
+mlruns/
+mlartifacts/
+mlflow.db
+*.db-journal
+
+# ---------- Jupyter ----------
+.ipynb_checkpoints/
+
+# ---------- Temporary files ----------
+*.tmp
+*.log
+tmp/
+
+# ---------- OS and editor files ----------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

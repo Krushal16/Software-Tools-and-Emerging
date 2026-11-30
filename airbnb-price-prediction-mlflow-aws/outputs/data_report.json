@@ -1,0 +1,15 @@
+{
+  "rows_raw": 22050,
+  "duplicate_rows_removed": 0,
+  "duplicate_ids_removed": 0,
+  "missing_price_removed": 5290,
+  "invalid_price_removed": 0,
+  "rows_after_cleaning": 16760,
+  "price_lower_bound": 13.33,
+  "price_upper_bound": 2005.43,
+  "outliers_removed_train": 47,
+  "outliers_removed_test": 11,
+  "n_train": 13361,
+  "n_test": 3341,
+  "n_features": 49
+}

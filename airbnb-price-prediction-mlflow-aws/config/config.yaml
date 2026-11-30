@@ -17,10 +17,10 @@ data:
   s3:
     # These can also be set with environment variables (they win over this file):
     #   S3_BUCKET, S3_KEY, AWS_DEFAULT_REGION, AWS_PROFILE
-    bucket: your-bucket-name
+    bucket: staywise-airbnb-krushal-2026
     key: airbnb/raw_data/listings.csv
-    # us-east-1 works for AWS Academy Learner Lab; use your bucket's real region
-    region: us-east-1
+    # Region of my bucket: US East (Ohio)
+    region: us-east-2
   local_path: data/raw/listings.csv
   city: Toronto
   # Reference point for the "distance to downtown" feature (Union Station, Toronto).

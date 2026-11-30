@@ -107,69 +107,66 @@ Download instructions and a description of the columns are in [`data/README.md`]
 
 ## 6. AWS S3 Setup
 
-### 6.1 Create a bucket
+The raw data for this project is stored in my own S3 bucket:
 
-1. Sign in to the AWS Management Console (personal account or AWS Academy Learner Lab) and open **S3**.
-2. Click **Create bucket**.
-3. **Bucket name:** a globally unique, lowercase name, for example `staywise-airbnb-yourname-2026`.
-4. **Region:** `us-east-1` (AWS Academy Learner Lab only allows a few regions, and `us-east-1` is one of them). If you use another region, write the same region in `config/config.yaml`.
-5. Keep **Block all public access** turned **on**. The data does not need to be public, because the code uses credentials.
-6. Leave the other settings as default and click **Create bucket**.
+| Item | Value |
+|---|---|
+| Bucket | `staywise-airbnb-krushal-2026` |
+| Region | US East (Ohio) `us-east-2` |
+| Object | `s3://staywise-airbnb-krushal-2026/airbnb/raw_data/listings.csv` (60.3 MB) |
+| Access | private (Block all public access on), default encryption SSE-S3 |
 
-### 6.2 Upload the raw dataset
+### 6.1 How I created the bucket
 
-The project expects this path:
+1. I signed in to the AWS Management Console and opened **S3**.
+2. I clicked **Create bucket** and chose a **General purpose** bucket.
+3. **Bucket name:** `staywise-airbnb-krushal-2026` (bucket names must be globally unique and lowercase).
+4. **Region:** US East (Ohio) `us-east-2`. The same region is written in `config/config.yaml`.
+5. I kept **Block all public access** turned **on**. The data does not need to be public, because the code uses credentials.
+6. I left the other settings as default (versioning off, SSE-S3 encryption) and clicked **Create bucket**.
 
-```
-s3://<your-bucket-name>/airbnb/raw_data/listings.csv
-```
+### 6.2 How I uploaded the raw dataset
 
-Choose **one** of these options:
-
-- **AWS Console:** open the bucket → **Create folder** `airbnb` → inside it **Create folder** `raw_data` → **Upload** → add `listings.csv` → **Upload**.
-- **AWS CLI:**
-  ```bash
-  aws s3 cp data/raw/listings.csv s3://<your-bucket-name>/airbnb/raw_data/listings.csv
-  ```
-- **Python script in this project** (uses boto3 and checks the upload):
-  ```bash
-  python -m src.upload_to_s3
-  ```
-
-### 6.3 Configure AWS credentials securely
-
-**AWS keys are never written in the code or committed to GitHub.** boto3 looks for credentials automatically in this order: environment variables → the shared credentials file (`~/.aws/credentials`) → an IAM role.
-
-**Option A - AWS CLI (recommended for a personal account)**
+I uploaded the file with the Python script in this project, which uses boto3 and checks that the object really exists after the upload:
 
 ```bash
-aws configure
-# AWS Access Key ID:     <your key>
-# AWS Secret Access Key: <your secret>
-# Default region name:   us-east-1
-# Default output format: json
+python -m src.upload_to_s3
+# Upload complete: s3://staywise-airbnb-krushal-2026/airbnb/raw_data/listings.csv (63.3 MB)
 ```
 
-This saves the keys in `~/.aws/credentials` on your computer, outside the project folder.
+The same upload can also be done in the AWS console (bucket → **Create folder** `airbnb` → **Create folder** `raw_data` → **Upload**) or with the AWS CLI:
 
-**Option B - `.env` file (useful for AWS Academy Learner Lab)**
+```bash
+aws s3 cp data/raw/listings.csv s3://staywise-airbnb-krushal-2026/airbnb/raw_data/listings.csv
+```
 
-Copy `.env.example` to `.env` and fill it in. In Learner Lab, the temporary keys are under **AWS Details → AWS CLI → Show**. They include an `AWS_SESSION_TOKEN` and expire when the lab session ends, so copy them again when you start a new session. `.env` is listed in `.gitignore`.
+### 6.3 How the credentials are handled
 
-**Tell the project which bucket to use** - either edit `config/config.yaml`:
+**No AWS keys are written in the code or committed to GitHub.** boto3 finds the credentials by itself in this order: environment variables → the shared credentials file (`~/.aws/credentials`) → an IAM role.
+
+For this project I created an **IAM user with S3 permissions** and an access key, and I saved the keys in a local `.env` file. `src/utils.py` loads this file with python-dotenv, and `.env` is listed in `.gitignore`, so it never goes to GitHub. The template is `.env.example`:
+
+```
+AWS_ACCESS_KEY_ID=<your access key>
+AWS_SECRET_ACCESS_KEY=<your secret key>
+```
+
+Other ways that also work with the same code:
+- run `aws configure` once (keys are saved in `~/.aws/credentials`, outside the project), or
+- in AWS Academy Learner Lab, copy the temporary keys (including `AWS_SESSION_TOKEN`) from **AWS Details → AWS CLI** into `.env`.
+
+The bucket name, key and region are in `config/config.yaml` (they are not secret). Environment variables such as `S3_BUCKET` can override them:
 
 ```yaml
 data:
   source: s3
   s3:
-    bucket: staywise-airbnb-yourname-2026
+    bucket: staywise-airbnb-krushal-2026
     key: airbnb/raw_data/listings.csv
-    region: us-east-1
+    region: us-east-2
 ```
 
-or set `S3_BUCKET` in your `.env` file (environment variables win over the config file).
-
-**Minimum IAM permissions** (only needed if you create your own IAM user):
+If you create your own IAM user, it only needs these permissions on the bucket:
 
 ```json
 {
@@ -178,37 +175,38 @@ or set `S3_BUCKET` in your `.env` file (environment variables win over the confi
     {
       "Effect": "Allow",
       "Action": ["s3:GetObject", "s3:PutObject"],
-      "Resource": "arn:aws:s3:::staywise-airbnb-yourname-2026/airbnb/*"
+      "Resource": "arn:aws:s3:::staywise-airbnb-krushal-2026/airbnb/*"
     },
     {
       "Effect": "Allow",
       "Action": ["s3:ListBucket"],
-      "Resource": "arn:aws:s3:::staywise-airbnb-yourname-2026"
+      "Resource": "arn:aws:s3:::staywise-airbnb-krushal-2026"
     }
   ]
 }
 ```
 
-### 6.4 Test the connection
+### 6.4 Testing the connection
 
 ```bash
 python -m src.data_loader --source s3 --no-fallback
+# Loaded 22,050 rows and 90 columns from s3://staywise-airbnb-krushal-2026/airbnb/raw_data/listings.csv
 ```
 
-If it works, you will see `Loaded ... rows and ... columns from s3://...`.
+The `--no-fallback` option makes the command fail if S3 cannot be used, so a successful run proves that the data really came from S3 (see screenshot 2).
 
 ### 6.5 Local fallback
 
-If S3 cannot be used (no internet, expired credentials, bucket not set), the loader prints a warning with the reason and reads `data/raw/listings.csv` instead, so the project can still be tested locally. To use only the local file, set `source: local` in `config/config.yaml` or `DATA_SOURCE=local` in `.env`.
+If S3 cannot be used (no internet, expired credentials, missing permissions), the loader prints a warning with the reason and reads `data/raw/listings.csv` instead, so the project can still be tested locally. To use only the local file, set `source: local` in `config/config.yaml` or `DATA_SOURCE=local` in `.env`.
 
 ## 7. Installation
 
 You need **Python 3.10 or newer** (3.11 or 3.12 recommended) and Git.
 
 ```bash
-# 1. Get the code
-git clone https://github.com/<your-username>/airbnb-price-prediction-mlflow-aws.git
-cd airbnb-price-prediction-mlflow-aws
+# 1. Get the code (the project is a folder inside my AML 3303 repository)
+git clone https://github.com/Krushal16/Software-Tools-and-Emerging.git
+cd Software-Tools-and-Emerging/airbnb-price-prediction-mlflow-aws
 
 # 2. Create and activate a virtual environment
 python -m venv .venv
@@ -283,7 +281,7 @@ The order of the steps matters, because anything that "learns" from the data mus
 | 2. Duplicates | drop exact duplicate rows and repeated listing `id`s | each listing should count once and must not appear in both train and test |
 | 3. Price format | `"$1,250.00"` → `1250.0` | models need numbers |
 | 4. Missing target | drop rows without a price | we cannot train or test on an unknown price |
-| 5. Invalid prices | drop prices below **$10** or above **$10,000** (fixed rules in `config.yaml`) | removes $0 and placeholder values; fixed rules do not use test data |
+| 5. Invalid prices | drop prices below **\$10** or above **\$10,000** (fixed rules in `config.yaml`) | removes \$0 and placeholder values; fixed rules do not use test data |
 | 6. Feature engineering | distance to centre, amenity count and flags, bathroom details, host years, review recency, `t/f` → 1/0, `"95%"` → 95 | turns raw text into useful numbers (row by row, so no leakage) |
 | 7. Feature selection | keep the features listed in `config.yaml`; drop IDs, URLs, free text and `estimated_revenue_l365d` | `estimated_revenue_l365d` is calculated from price, so it would leak the answer |
 | 8. Train/test split | 80% train / 20% test, `random_state=42` | reproducible evaluation on unseen data |
@@ -343,7 +341,7 @@ All metrics are calculated on the **test set** and in **dollars per night** (the
 
 | Metric | Meaning for StayWise |
 |---|---|
-| **MAE** - Mean Absolute Error | the average size of the error. An MAE of $40 means the suggested price is about $40 away from the real price on average. It is the easiest metric to explain to a host. |
+| **MAE** - Mean Absolute Error | the average size of the error. An MAE of \$40 means the suggested price is about \$40 away from the real price on average. It is the easiest metric to explain to a host. |
 | **RMSE** - Root Mean Squared Error | also in dollars, but large errors count much more because they are squared before averaging. If RMSE is much bigger than MAE, the model makes some big mistakes (usually on expensive listings). **I use RMSE to choose the best model**, because one very wrong suggestion is worse for a host than a few small errors. |
 | **R²** - coefficient of determination | the share of the price variation the model explains. 1.0 = perfect, 0 = no better than always predicting the average price. |
 
@@ -416,8 +414,8 @@ Run all commands from the **project root folder** with the virtual environment a
 |---|---|---|
 | 0 | follow [Installation](#7-installation) | packages installed |
 | 1 | download the Toronto data → `data/raw/listings.csv` ([data/README.md](data/README.md)) | local copy of the data |
-| 2 | create the S3 bucket and set up your AWS credentials ([section 6](#6-aws-s3-setup)) | bucket ready |
-| 3 | put your bucket name in `config/config.yaml` or `.env` | config ready |
+| 2 | create the S3 bucket and set up the AWS credentials in `.env` ([section 6](#6-aws-s3-setup)) | bucket ready |
+| 3 | check the bucket name and region in `config/config.yaml` | config ready |
 | 4 | `python -m src.upload_to_s3` (or upload in the AWS console) | data in S3 |
 | 5 | `python -m src.data_loader --source s3 --no-fallback` | confirms that S3 access works |
 | 6 | `python -m src.eda` **or** run `notebooks/01_data_exploration.ipynb` | EDA charts + `outputs/eda_summary.json` |
@@ -434,7 +432,7 @@ python -m src.train --cv-folds 0                    # skip cross-validation (fas
 python -m src.data_loader --source local            # use the local file only
 ```
 
-> Use **either** the scripts **or** notebook 02 for training. Running both creates duplicate runs in MLflow (this is not an error, but the UI looks messy). To start again from zero, delete `mlflow.db` and the `mlruns/` folder.
+> I produced the final results with the scripts (steps 4-9). Use **either** the scripts **or** notebook 02 for training. Running both creates duplicate runs in MLflow (this is not an error, but the UI looks messy). To start again from zero, delete `mlflow.db` and the `mlruns/` folder.
 
 ## 16. Results, Key Findings and Observations
 
@@ -447,14 +445,14 @@ All numbers below come from my own run on the Toronto snapshot (16 September 202
 | Raw listings (90 columns) | 22,050 |
 | Duplicates removed | 0 |
 | Missing price removed | 5,290 (24.0% of the raw data) |
-| Invalid price removed (< $10 or > $10,000) | 0 |
-| Price outliers removed (IQR bounds $13 - $2,005, from the training set) | 47 train + 11 test |
+| Invalid price removed (< \$10 or > \$10,000) | 0 |
+| Price outliers removed (IQR bounds \$13 - \$2,005, from the training set) | 47 train + 11 test |
 | Final training / test rows | 13,361 / 3,341 |
 | Input features used | 49 (before one-hot encoding) |
 
 ### Model comparison (test set)
 
-| Model | MAE ($) | RMSE ($) | R² | Train RMSE ($) | CV RMSE ($) | Training time (s) |
+| Model | MAE (\$) | RMSE (\$) | R² | Train RMSE (\$) | CV RMSE (\$) | Training time (s) |
 |---|---|---|---|---|---|---|
 | **Gradient Boosting** | **53.55** | **109.69** | **0.705** | 97.35 | 113.67 | 36.9 |
 | Random Forest | 53.76 | 113.63 | 0.684 | 69.60 | 117.14 | 7.9 |
@@ -471,16 +469,16 @@ All numbers below come from my own run on the Toronto snapshot (16 September 202
 ### Key findings
 
 - **Missing prices:** 24% of the listings had no price at all, so they could not be used. This is the biggest data loss in the project.
-- **Price distribution:** before cleaning, the median price was $161 but the mean was $239.53 and the maximum was $9,049.10, so the data was strongly right-skewed. After cleaning, the median was $160.47 and the middle 50% of listings cost between $89.76 and $308 per night. This is why I trained the models on log(price).
-- **Room type:** entire homes (11,281 listings) had a median price of $229, almost three times the median of private rooms ($81, 5,339 listings). Hotel rooms had the highest median ($405.64) and shared rooms $99, but these groups are very small (58 and 23 listings), so they are less reliable.
+- **Price distribution:** before cleaning, the median price was \$161 but the mean was \$239.53 and the maximum was \$9,049.10, so the data was strongly right-skewed. After cleaning, the median was \$160.47 and the middle 50% of listings cost between \$89.76 and \$308 per night. This is why I trained the models on log(price).
+- **Room type:** entire homes (11,281 listings) had a median price of \$229, almost three times the median of private rooms (\$81, 5,339 listings). Hotel rooms had the highest median (\$405.64) and shared rooms \$99, but these groups are very small (58 and 23 listings), so they are less reliable.
 - **Location:** Waterfront Communities-The Island had by far the most listings (2,936, about 18% of the cleaned data), followed by Niagara (627) and the Annex (543). `distance_to_center_km` had a correlation of -0.376 with log(price), so listings further from downtown are usually cheaper. Latitude (-0.318) shows the same pattern: listings further north are cheaper.
 - **Size:** `accommodates` had the strongest correlation with log(price) (0.626), followed by `beds` (0.539), `bedrooms` (0.493) and `bathrooms` (0.414).
 - **Minimum stay:** `minimum_nights` had a negative correlation (-0.387). Listings that require long stays (for example 28+ nights) have a lower nightly price.
 - **Amenities and activity:** `amenities_count` (0.359) and `reviews_per_month` (0.31) also had positive correlations with price.
 - **Data quality:** in this snapshot, the host columns are completely empty (for example `host_since`, `host_response_rate`, `host_acceptance_rate`, `host_total_listings_count`), and so is `instant_bookable`. The pipeline detected this and dropped those features automatically, so the models could not use any host information.
-- **Models:** the three tree models were clearly better than the linear models. Gradient Boosting reduced the RMSE from $129.04 (Ridge) to $109.69, about 15% lower, and the MAE from $70.72 to $53.55. R² improved from 0.592 to 0.705. Ridge and plain Linear Regression gave almost the same result, so regularisation did not help much here.
-- **Overfitting check:** Extra Trees (train RMSE $47.94 vs test $116.18) and Random Forest ($69.60 vs $113.63) fit the training data much better than the test data, which means they partly memorise it. Gradient Boosting has a much smaller gap ($97.35 vs $109.69), and its cross-validation RMSE ($113.67, standard deviation $2.21) is close to the test RMSE, so its result is stable.
-- **Size of the errors:** the RMSE ($109.69) is about twice the MAE ($53.55), which means most errors are moderate but some are large. The residual plot shows that the errors are centred around $0, but they spread out more as the predicted price goes up. Most of the very large errors are positive, which means the model **under-predicts some expensive listings** (for example, a few listings priced above $1,000 were predicted at $200 - $500).
+- **Models:** the three tree models were clearly better than the linear models. Gradient Boosting reduced the RMSE from \$129.04 (Ridge) to \$109.69, about 15% lower, and the MAE from \$70.72 to \$53.55. R² improved from 0.592 to 0.705. Ridge and plain Linear Regression gave almost the same result, so regularisation did not help much here.
+- **Overfitting check:** Extra Trees (train RMSE \$47.94 vs test \$116.18) and Random Forest (\$69.60 vs \$113.63) fit the training data much better than the test data, which means they partly memorise it. Gradient Boosting has a much smaller gap (\$97.35 vs \$109.69), and its cross-validation RMSE (\$113.67, standard deviation \$2.21) is close to the test RMSE, so its result is stable.
+- **Size of the errors:** the RMSE (\$109.69) is about twice the MAE (\$53.55), which means most errors are moderate but some are large. The residual plot shows that the errors are centred around \$0, but they spread out more as the predicted price goes up. Most of the very large errors are positive, which means the model **under-predicts some expensive listings** (for example, a few listings priced above \$1,000 were predicted at \$200 - \$500).
 - **Most important features of the best model:** `minimum_nights` (importance 0.31) and `accommodates` (0.24) were by far the most important, followed by room type (entire home and private room, about 0.07 each), `distance_to_center_km` (0.06) and `bathrooms` (0.05). This matches the EDA: the size of the place, whether it is a short or long stay, the room type and the location decide most of the price. Some engineered features such as `is_shared_bathroom`, `has_dishwasher` and `has_elevator` were also in the top 12.
 
 <p align="center">
@@ -551,7 +549,7 @@ All screenshots were taken from my own run. The steps to reproduce them are in [
 
 In this project I built a complete and reproducible machine learning workflow for predicting Airbnb nightly prices. The raw data is read from AWS S3 with boto3 without any credentials in the code, cleaned with fixed rules, and prepared with a Scikit-learn pipeline that avoids data leakage. Five regression models were trained and compared, and every experiment was tracked with MLflow, including parameters, metrics, plots and the full pipeline. The best model was registered in the MLflow Model Registry with the alias `champion`, so it can be loaded and reused by name.
 
-The best model was **Gradient Boosting**, with a test MAE of **$53.55**, an RMSE of **$109.69** and an R² of **0.705**. This means the model explains about 70% of the variation in nightly prices, and a suggested price is about $54 away from the real price on average. That is useful as a starting point for a new host, especially for normal homes and private rooms, but the host should still check the suggestion for very large or luxury listings, where the errors are bigger.
+The best model was **Gradient Boosting**, with a test MAE of **\$53.55**, an RMSE of **\$109.69** and an R² of **0.705**. This means the model explains about 70% of the variation in nightly prices, and a suggested price is about \$54 away from the real price on average. That is useful as a starting point for a new host, especially for normal homes and private rooms, but the host should still check the suggestion for very large or luxury listings, where the errors are bigger.
 
 In the future, the model could be improved with hyperparameter tuning, text features from the listing descriptions, data from several snapshots to capture seasonality, and a shared MLflow server with an S3 artifact store so the whole team can use the same experiments.
 
